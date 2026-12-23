@@ -24,4 +24,5 @@ with open(out.replace('.mp4', '.vtt'), 'w') as f:
     for beat, d in zip([b for c in script for b in c['beats']], times): f.write(f"{stamp(s)} --> {stamp(s + d)}\n{beat.get('cap', beat['say'])}\n\n"); s += d
 subprocess.run(['node', f'{here}/frames.cjs', f'{work}/times.json', f'{work}/frames', str(FPS)], check=True)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{work}/frames/%05d.jpg', '-i', f'{work}/voice.wav', '-af', 'loudnorm=I=-16:TP=-1.5', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium',
-                '-tune', 'animation', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-ar', '48000', '-b:a', '128k', '-movflags', '+faststart', '-shortest', out], check=True)
+                '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                '-tune', 'animation', '-refs', '4', '-level', '4.0', '-r', '30', '-c:a', 'aac', '-ar', '48000', '-b:a', '128k', '-movflags', '+faststart', '-shortest', out], check=True)

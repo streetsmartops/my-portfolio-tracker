@@ -2,6 +2,10 @@
 
 A private Google Sheet that keeps your India and US investments in one place. You don't need to know any code to use it.
 
+[![Watch the demo video](demo-video-poster.jpg)](demo-video.mp4?raw=true)
+
+**Click the picture to download the demo video, then open the file to watch it.** GitHub cannot play it on the page. It is 3 minutes long, with sound and captions.
+
 **What it does today**
 - Keeps every buy and sell for you and your family, in separate portfolios
 - Reads the trade file you download from your broker
@@ -12,7 +16,7 @@ A private Google Sheet that keeps your India and US investments in one place. Yo
 
 | Read this | When |
 |---|---|
-| [demo-video.mp4](demo-video.mp4) | You want to see the steps first (about 3 minutes, with sound and captions) |
+| [Demo video](demo-video.mp4?raw=true) (downloads) | You want to see the steps first |
 | [SETUP.md](SETUP.md) | You are setting up your own copy |
 | [SETTINGS.md](SETTINGS.md) | You want to change names, limits or targets |
 | [UNVERIFIED.md](UNVERIFIED.md) | You want to know what has not been checked yet |

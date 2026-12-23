@@ -1,7 +1,7 @@
 # Portfolio tracker
 
 A personal India and US investment tracker: Google Sheets is the database, Apps Script does the work.
-New here? Read [documentation/README.md](documentation/README.md).
+New here? Read [documentation/README.md](documentation/README.md), or [download the 3-minute demo video](documentation/demo-video.mp4?raw=true) and open it on your computer.
 
 This repo holds code, tests, docs and fake sample data only. Never commit real trades, balances, account numbers or credentials.
 
