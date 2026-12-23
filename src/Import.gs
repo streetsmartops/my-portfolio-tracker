@@ -8,11 +8,11 @@ function importStaging() {
   try {
     var s = tab('Import_Staging'), top = s.getRange('B1:B4').getValues().map(function (r) { return String(r[0]).trim(); });
     var opts = { portfolio: top[0], market: top[1].toUpperCase(), broker: top[2], dateOrder: top[3].toUpperCase() || 'AUTO' };
-    var names = String(setting('portfolios')).split(',').map(function (p) { return p.trim(); });
+    var names = portfolioNames();
     if (names.indexOf(opts.portfolio) < 0) throw new Error('Pick a portfolio in B1. Choices: ' + names.join(', '));
     if (opts.market !== 'INDIA' && opts.market !== 'US') throw new Error('Set B2 to INDIA or US.');
     if (s.getLastRow() < 7) throw new Error('Paste the broker file with its header row at A6, then run this again.');
-    var grid = s.getRange(6, 1, s.getLastRow() - 5, s.getLastColumn()).getValues(), ledger = opts.market === 'US' ? 'Txn_US' : 'Txn_India';
+    var grid = s.getRange(6, 1, s.getLastRow() - 5, s.getLastColumn()).getValues().map(function (r) { return r.map(isoCell); }), ledger = opts.market === 'US' ? 'Txn_US' : 'Txn_India';
     var existing = readTab(ledger), keys = {}, known = {};
     existing.forEach(function (t) { var m = String(t.note).match(/broker trade (\S+?)(;|$)/); if (m) keys[tradeKey(copyWith(t, { external_id: m[1] }))] = true; keys[tradeKey(copyWith(t, { external_id: '' }))] = true; });
     readTab('Instruments').forEach(function (i) { known[i.instrument_id] = true; });

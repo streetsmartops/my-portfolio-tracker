@@ -20,7 +20,8 @@ ISO, bold = re.compile(r'^\d{4}-\d{2}-\d{2}$'), Font(bold=True)
 FORMATS = {'units': '#,##0.######', 'quantity': '#,##0.######', 'units_left': '#,##0.######', 'price': '#,##0.00##', 'fx_on_date': '0.0000', 'fx_at_buy': '0.0000', 'market_rate': '0.0000',
            'average_cost': '#,##0.00', 'unit_cost': '#,##0.00', 'sell_price': '#,##0.00', 'gain': '#,##0.00', 'realised_gain': '#,##0.00', 'cost': '#,##0.00', 'income': '#,##0.00',
            'cost_inr': INR, 'realised_gain_inr': INR, 'gain_inr': INR}
-LISTS = {'trade_type': schema['TRADE_TYPES'], 'asset_class': schema['ASSET_CLASSES'], 'currency': ['INR', 'USD'], 'portfolio': rows['_portfolios']}
+LISTS = {'trade_type': schema['TRADE_TYPES'], 'asset_class': schema['ASSET_CLASSES'], 'currency': ['INR', 'USD']}
+PORTFOLIO_LIST = 'Dashboard!$C$4:$J$4'  # follows Settings
 WIDE = {'reason': 70, 'note': 48, 'raw_row': 42, 'name': 34, 'what': 58, 'source': 34, 'expected': 34, 'actual': 34, 'what it does': 80, 'flags': 30, 'applies_to': 34, 'asset_class': 22}
 
 def cell_value(v):
@@ -50,35 +51,37 @@ for name, t in TABS.items():
                 a = L(t['columns'].index(c) + 1); dv = DataValidation(type='list', formula1='"%s"' % ','.join(allowed) if ',' not in ''.join(allowed) else None, allow_blank=True)
                 if dv.formula1: ws.add_data_validation(dv); dv.add(f'{a}2:{a}5000')
 
+        if 'portfolio' in t['columns']:
+            a = L(t['columns'].index('portfolio') + 1); dv = DataValidation(type='list', formula1=PORTFOLIO_LIST, allow_blank=True); ws.add_data_validation(dv); dv.add(f'{a}2:{a}5000')
+
 s = wb['Import_Staging']
 for r, (label, value, hint) in enumerate([('Portfolio', rows['_portfolios'][0], 'Whose trades are these?'), ('Market', 'INDIA', 'INDIA or US'), ('Broker', '', 'For example Zerodha'),
         ('Date order', 'AUTO', 'AUTO, or DMY / MDY if AUTO cannot tell'), ('Paste the broker file at A6, header row first, then choose Tracker > Import pasted trades.', None, None)], 1):
     s.cell(r, 1, label).font = bold; s.cell(r, 2, value); s.cell(r, 3, hint)
-for ref, allowed in (('B1', rows['_portfolios']), ('B2', ['INDIA', 'US']), ('B4', ['AUTO', 'DMY', 'MDY'])):
-    dv = DataValidation(type='list', formula1='"%s"' % ','.join(allowed)); s.add_data_validation(dv); dv.add(ref)
+for ref, allowed in (('B1', None), ('B2', ['INDIA', 'US']), ('B4', ['AUTO', 'DMY', 'MDY'])):
+    dv = DataValidation(type='list', formula1='"%s"' % ','.join(allowed) if allowed else PORTFOLIO_LIST); s.add_data_validation(dv); dv.add(ref)
 s.column_dimensions['A'].width = 16; s.column_dimensions['B'].width = 16
 
 d = wb['Dashboard']; d.column_dimensions['A'].width = 30
 d['A1'] = 'Portfolio Tracker' + (' (FAKE SAMPLE DATA)' if sample else ''); d['A1'].font = Font(bold=True, size=16)
 d['A2'] = 'Phase 1 view: cost only. Prices, gains, XIRR and the full dashboard come in phases 2 to 4.'
-people = rows['_portfolios']; head = ['Cost still held, in INR'] + people + ['Total']
-for i, h in enumerate(head, 1):
+MAX = 8  # portfolio columns, C to J; names come from the Settings cell, so changing it changes the Dashboard and the dropdowns
+name_cell = lambda n: f'=TRIM(MID(SUBSTITUTE(VLOOKUP("portfolios",Settings!$A:$B,2,FALSE),",",REPT(" ",200)),{n * 200 + 1},200))'
+for i, h in enumerate(['Cost still held, in INR', 'Total'] + [name_cell(n) for n in range(MAX)], 1):
     x = d.cell(4, i, h); x.font = bold; x.fill = PatternFill('solid', fgColor=FILL['view']); d.column_dimensions[L(i)].width = 30 if i == 1 else 18
 col = lambda tab, c: f"{tab}!${L(TABS[tab]['columns'].index(c) + 1)}:${L(TABS[tab]['columns'].index(c) + 1)}"
-last = L(len(people) + 1); r = 5
-for ac in schema['ASSET_CLASSES'][:6]:
-    d.cell(r, 1, ac)
-    for i, p in enumerate(people, 2): d.cell(r, i, f"=SUMIFS({col('Holdings', 'cost_inr')},{col('Holdings', 'portfolio')},{L(i)}$4,{col('Holdings', 'asset_class')},$A{r})").number_format = INR
-    d.cell(r, len(people) + 2, f'=SUM(B{r}:{last}{r})').number_format = INR; r += 1
-for label, field in (('Total cost held', None), ('Realised gain or loss (FIFO)', 'realised_gain_inr')):
-    d.cell(r, 1, label).font = bold
-    for i, p in enumerate(people, 2):
-        d.cell(r, i, f'=SUM({L(i)}5:{L(i)}10)' if not field else f"=SUMIFS({col('Holdings', field)},{col('Holdings', 'portfolio')},{L(i)}$4)").number_format = INR
-    d.cell(r, len(people) + 2, f'=SUM(B{r}:{last}{r})').number_format = INR; r += 1
+def money(r, label, formula, strong=False):
+    d.cell(r, 1, label).font = Font(bold=strong); d.cell(r, 2, f'=SUM(C{r}:J{r})').number_format = INR
+    for i in range(3, 3 + MAX): d.cell(r, i, f'=IF({L(i)}$4="","",{formula(L(i))})').number_format = INR
+for r, ac in enumerate(schema['ASSET_CLASSES'][:6], 5):
+    money(r, ac, lambda c: f"SUMIFS({col('Holdings', 'cost_inr')},{col('Holdings', 'portfolio')},{c}$4,{col('Holdings', 'asset_class')},$A{r})")
+money(11, 'Total cost held', lambda c: f'SUM({c}5:{c}10)', True)
+money(12, 'Realised gain or loss (FIFO)', lambda c: f"SUMIFS({col('Holdings', 'realised_gain_inr')},{col('Holdings', 'portfolio')},{c}$4)", True)
+r = 13
 sev = col('Errors', 'severity')
 for label, f in (('Rows to review', f'=COUNTIF({sev},"REVIEW")'), ('Rows rejected', f'=COUNTIF({sev},"REJECTED")'), ('Tests passed', f"=COUNTIF({col('Test_Results', 'result')},\"PASS\")&\" of \"&(COUNTA({col('Test_Results', 'result')})-1)")):
     r += 1; d.cell(r, 1, label); x = d.cell(r, 2, f); x.alignment = Alignment(horizontal='right')
-pie = PieChart(); pie.title = 'Cost by asset class (INR)'; tc = len(people) + 2
+pie = PieChart(); pie.title = 'Cost by asset class (INR)'; tc = 2
 pie.add_data(Reference(d, min_col=tc, min_row=4, max_row=10), titles_from_data=True); pie.set_categories(Reference(d, min_col=1, min_row=5, max_row=10)); pie.height, pie.width = 9, 15
 d.add_chart(pie, 'A20')
 

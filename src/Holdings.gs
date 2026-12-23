@@ -18,6 +18,9 @@ function rebuildHoldings() {
   var kept = readTab('Errors').filter(function (e) { return String(e.source).indexOf('Ledger check') !== 0; });
   var fresh = fifo.issues.map(function (i) { return { logged_at: nowText(), severity: i.severity, portfolio: i.portfolio, source: 'Ledger check ' + i.source, symbol: i.symbol, reason: i.reason }; });
   if (all.length > good.length) fresh.push({ logged_at: nowText(), severity: 'REVIEW', source: 'Ledger check', reason: (all.length - good.length) + ' ledger rows are incomplete and were not used' });
+  var names = portfolioNames(), strange = {};
+  all.forEach(function (t) { if (t.portfolio && names.indexOf(t.portfolio) < 0) strange[t.portfolio] = (strange[t.portfolio] || 0) + 1; });
+  Object.keys(strange).forEach(function (p) { fresh.push({ logged_at: nowText(), severity: 'REVIEW', portfolio: p, source: 'Ledger check', reason: strange[p] + ' rows use the portfolio name "' + p + '", which is not in Settings, so the Dashboard leaves them out' }); });
   replaceTab('Errors', kept.concat(fresh));
 }
 

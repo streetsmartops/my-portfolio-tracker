@@ -38,12 +38,12 @@ var LEDGER_FORMULAS = {
 function clearSampleData() {
   if (String(setting('is_sample')).toUpperCase() !== 'TRUE') throw new Error('This is not the sample copy (Settings: is_sample is not TRUE), so nothing was cleared.');
   var ui = SpreadsheetApp.getUi();
-  if (ui.alert('Clear all sample data?', 'Settings, Tax_Rules and README stay.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  if (ui.alert('Clear all sample data?', 'Settings, Tax_Rules, FX rates and README stay.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
   Object.keys(TABS).forEach(function (name) {
-    if (TABS[name].kind === 'view' || !TABS[name].columns.length) return;
+    if (TABS[name].kind === 'view' || name === 'FX' || !TABS[name].columns.length) return;
     var s = tab(name); if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, TABS[name].columns.length).clearContent();
   });
   var row = readTab('Settings').filter(function (r) { return r.setting === 'is_sample'; })[0]._row;
   tab('Settings').getRange(row, 2).setValue(false);
-  notify('Sample data cleared. You can start entering your own.');
+  notify('Sample data cleared. Next: type your portfolio names in Settings, cell B2.');
 }

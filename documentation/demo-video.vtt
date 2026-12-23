@@ -1,0 +1,98 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.667
+Welcome. This short video shows how to set up your own portfolio tracker, step by step.
+
+00:00:06.667 --> 00:00:12.533
+You need a Google account, a computer, and about ten minutes. You don't need to know any code.
+
+00:00:12.533 --> 00:00:18.933
+The screens here are drawings, so yours will look a little different. Every name and number is made up.
+
+00:00:18.933 --> 00:00:23.000
+Step one. Open the fake data Sheet you were given.
+
+00:00:23.000 --> 00:00:28.467
+Choose File, then Make a copy. The copy is yours, in your own Google Drive.
+
+00:00:28.467 --> 00:00:34.000
+Always share the fake data Sheet, never your own. Your own Sheet will hold your trades.
+
+00:00:34.000 --> 00:00:40.533
+Step two. Choose File, then Settings, and pick your time zone. This keeps your dates correct.
+
+00:00:40.533 --> 00:00:46.733
+Step three. After the page reloads, wait a few seconds for a new menu called Tracker.
+
+00:00:46.733 --> 00:00:49.400
+Open it, and choose Run tests.
+
+00:00:49.400 --> 00:00:56.867
+The first time, Google asks for your permission. The script asks for this one Sheet only, plus showing its menu.
+
+00:00:56.867 --> 00:01:05.200
+If Google says the app is not verified, check that you trust the person who gave you the Sheet. Then choose Advanced, and continue.
+
+00:01:05.200 --> 00:01:09.867
+Now choose Run tests again. You should see that all eight tests passed.
+
+00:01:09.867 --> 00:01:16.267
+Step four. When you have finished looking around, choose Clear sample data from the same menu.
+
+00:01:16.267 --> 00:01:19.333
+The Sheet is now empty and ready for you.
+
+00:01:19.333 --> 00:01:27.133
+Step five. Open the Settings tab. In cell B2, type your portfolio names, with commas between them.
+
+00:01:27.133 --> 00:01:33.467
+The Dashboard columns and the dropdown lists follow this one cell. You can use up to eight names.
+
+00:01:33.467 --> 00:01:43.800
+The Settings tab also has limits and targets, such as how much you plan to invest each month. You can fill them in now, but they start working in later versions.
+
+00:01:43.800 --> 00:01:50.067
+Step six. Open the Instruments tab, and add one row for each stock or fund.
+
+00:01:50.067 --> 00:01:59.467
+The first column is a short code. Use IN: for India or US: for America, followed by the symbol.
+
+00:01:59.467 --> 00:02:04.933
+Then add the symbol, a name, the asset class from the dropdown, and the currency.
+
+00:02:04.933 --> 00:02:11.200
+Step seven. Download your trade history from your broker, and open it as a spreadsheet.
+
+00:02:11.200 --> 00:02:19.400
+In the Import Staging tab, choose the portfolio and the market, then type the broker's name. Leave the date order on auto.
+
+00:02:19.400 --> 00:02:24.533
+Copy the whole broker file, with its heading row, and paste it at cell A6.
+
+00:02:24.533 --> 00:02:28.533
+Then choose Import pasted trades from the Tracker menu.
+
+00:02:28.533 --> 00:02:34.000
+Your trades are now in the ledger. A minus quantity always counts as a sale.
+
+00:02:34.000 --> 00:02:40.333
+Step eight. Open the Dashboard. Here, one hundred units were bought and thirty were sold.
+
+00:02:40.333 --> 00:02:45.800
+You see what the remaining seventy units cost, and the profit on the thirty you sold.
+
+00:02:45.800 --> 00:02:53.400
+If anything looks wrong, the Errors tab tells you which row, and why. Correct that row, then choose Rebuild holdings.
+
+00:02:53.400 --> 00:03:00.267
+Three rules to finish. Never type a password, PIN, or full account number into the Sheet.
+
+00:03:00.267 --> 00:03:02.467
+Never share your own copy.
+
+00:03:02.467 --> 00:03:09.600
+And remember, this tracker only keeps records. It never places an order, and it is not investment advice.
+
+00:03:09.600 --> 00:03:14.133
+The setup guide has every step in writing. Thank you for watching.
+

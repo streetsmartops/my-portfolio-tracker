@@ -2,7 +2,7 @@
 import { load } from './load.mjs';
 const g = load();
 export const settings = (portfolios, isSample, employer = '') => [
-  ['portfolios', portfolios.join(', '), 'Names used everywhere. Add a name here before using it in a ledger.'],
+  ['portfolios', portfolios.join(', '), 'Your portfolio names, separated by commas, up to 8. The dropdowns and Dashboard follow this cell.'],
   ['is_sample', isSample, 'TRUE only in the fake-data copy. It lets "Clear sample data" run.'],
   ['base_currency', 'INR', 'INR or USD. Used by the dashboard from phase 3.'],
   ['monthly_target_inr', '', 'Set a target: monthly investment in rupees.'],

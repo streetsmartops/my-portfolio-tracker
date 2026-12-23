@@ -1,6 +1,8 @@
 # Portfolio tracker
 
 A personal India and US investment tracker: Google Sheets is the database, Apps Script does the work.
+New here? Read [documentation/README.md](documentation/README.md).
+
 This repo holds code, tests, docs and fake sample data only. Never commit real trades, balances, account numbers or credentials.
 
 | Folder | What is in it |
@@ -9,7 +11,7 @@ This repo holds code, tests, docs and fake sample data only. Never commit real t
 | `test/` | Tests that run the same files in Node: `npm test` (Node 20 or later, no packages to install) |
 | `sample/` | Generator for the fake sample rows |
 | `tools/` | Loads `.gs` files into Node and builds the workbook (`build_workbook.py` needs `openpyxl`) |
-| `docs/` | [Setup guide](docs/SETUP.md) and the [list of unverified items](docs/UNVERIFIED.md) |
+| `documentation/` | **[Start here](documentation/README.md)**: setup guide, settings, demo video |
 
 Status: phase 1 of 5 (data model, import, FIFO holdings). Prices, XIRR and the dashboard come next.
 

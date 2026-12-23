@@ -8,4 +8,4 @@
 | Mutual fund ISINs in `Instruments` | Empty | AMFI `NAVAll.txt`; phase 2 |
 | Sector and theme in `Instruments` | Editable judgement, not an official classification | NSE industry classification |
 | `Calendar` | Empty until phase 2 | nseindia.com and nyse.com holiday lists |
-| Scripts running inside Google Sheets | Tested in Node only | Run steps 6 to 8 of the setup guide |
+| Scripts running inside Google Sheets | Tested in Node only | Setup guide, Part A, step 3 |

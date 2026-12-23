@@ -1,0 +1,44 @@
+[
+ {"step":"Welcome","beats":[
+  {"say": "Welcome. This short video shows how to set up your own portfolio tracker, step by step.", "view": "title"},
+  {"say": "You need a Google account, a computer, and about ten minutes. You don't need to know any code.", "view": "title"},
+  {"say": "The screens here are drawings, so yours will look a little different. Every name and number is made up.", "view": "title"}]},
+ {"step":"1. Make your own copy","beats":[
+  {"say": "Step one. Open the fake data Sheet you were given.", "view": "sheet", "tab": "Dashboard", "grid": "dashDemo", "title": "Portfolio Tracker (fake sample data)", "hl": null},
+  {"say": "Choose File, then Make a copy. The copy is yours, in your own Google Drive.", "menu": "File", "pick": "Make a copy", "to": "mi-Make a copy", "hl": null},
+  {"say": "Always share the fake data Sheet, never your own. Your own Sheet will hold your trades.", "menu": null, "title": "Copy of Portfolio Tracker", "to": "doc-title", "hl": "doc-title"}]},
+ {"step":"2. Set your time zone","beats":[
+  {"say": "Step two. Choose File, then Settings, and pick your time zone. This keeps your dates correct.", "dialog": {"h": "Settings for this Sheet", "rows": [["Locale", "United Kingdom (leave as it is)"], ["Time zone", "(GMT+05:30) India Standard Time"]], "ok": "Save and reload"}, "to": "dlg-ok", "hl": null}]},
+ {"step":"3. Allow the script","beats":[
+  {"say": "Step three. After the page reloads, wait a few seconds for a new menu called Tracker.", "dialog": null, "to": "m-Tracker", "hl": "m-Tracker"},
+  {"say": "Open it, and choose Run tests.", "menu": "Tracker", "pick": "Run tests", "to": "mi-Run tests", "hl": null},
+  {"say": "The first time, Google asks for your permission. The script asks for this one Sheet only, plus showing its menu.", "menu": null, "dialog": {"h": "Permission needed", "rows": [["This script wants to", "See and edit this Sheet only"], ["", "Show its own menu"]], "ok": "Allow"}, "to": "dlg-ok", "hl": null},
+  {"say": "If Google says the app is not verified, check that you trust the person who gave you the Sheet. Then choose Advanced, and continue.", "hl": null},
+  {"say": "Now choose Run tests again. You should see that all eight tests passed.", "dialog": null, "tab": "Test_Results", "grid": "tests", "toast": "All 8 phase 1 tests passed.", "to": "toast", "hl": null}]},
+ {"step":"4. Clear the fake data","beats":[
+  {"say": "Step four. When you have finished looking around, choose Clear sample data from the same menu.", "toast": null, "tab": "Dashboard", "grid": "dashDemo", "menu": "Tracker", "pick": "Clear sample data", "to": "mi-Clear sample data", "hl": null},
+  {"say": "The Sheet is now empty and ready for you.", "menu": null, "grid": "dashDemoEmpty", "toast": "Sample data cleared. Next: type your portfolio names in Settings, cell B2.", "to": "toast", "hl": null}]},
+ {"step":"5. Type your portfolio names","beats":[
+  {"say": "Step five. Open the Settings tab. In cell B 2, type your portfolio names, with commas between them.", "toast": null, "tab": "Settings", "grid": "settings", "type": ["B2", "Me, Partner"], "to": "c-B2", "hl": "c-B2", "cap": "Step five. Open the Settings tab. In cell B2, type your portfolio names, with commas between them."},
+  {"say": "The Dashboard columns and the dropdown lists follow this one cell. You can use up to eight names.", "tab": "Dashboard", "grid": "dashMine", "type": null, "to": "c-C4", "hl": "c-C4"},
+  {"say": "The Settings tab also has limits and targets, such as how much you plan to invest each month. You can fill them in now, but they start working in later versions.", "tab": "Settings", "grid": "settingsDone", "to": "c-A5", "hl": "c-A5"}]},
+ {"step":"6. List what you own","beats":[
+  {"say": "Step six. Open the Instruments tab, and add one row for each stock or fund.", "tab": "Instruments", "grid": "insEmpty", "hl": null, "to": "c-A2"},
+  {"say": "The first column is a short code. Use I N and a colon for India, or U S and a colon for America, followed by the symbol.", "type": ["A2", "IN:FAKEBANK"], "to": "c-A2", "hl": "c-A2", "cap": "The first column is a short code. Use IN: for India or US: for America, followed by the symbol."},
+  {"say": "Then add the symbol, a name, the asset class from the dropdown, and the currency.", "type": null, "grid": "insDone", "to": "c-D2", "hl": "c-D2"}]},
+ {"step":"7. Bring in your trades","beats":[
+  {"say": "Step seven. Download your trade history from your broker, and open it as a spreadsheet.", "tab": "Import_Staging", "grid": "impEmpty", "hl": null, "to": "c-A6"},
+  {"say": "In the Import Staging tab, choose the portfolio and the market, then type the broker's name. Leave the date order on auto.", "grid": "impTop", "to": "c-B1", "hl": "c-B1"},
+  {"say": "Copy the whole broker file, with its heading row, and paste it at cell A 6.", "grid": "impPasted", "to": "c-A6", "hl": "c-A6", "cap": "Copy the whole broker file, with its heading row, and paste it at cell A6."},
+  {"say": "Then choose Import pasted trades from the Tracker menu.", "menu": "Tracker", "pick": "Import pasted trades", "to": "mi-Import pasted trades", "hl": null},
+  {"say": "Your trades are now in the ledger. A minus quantity always counts as a sale.", "menu": null, "tab": "Txn_India", "grid": "txn", "toast": "Loaded 2 rows into Txn_India. 0 rejected, 0 to review (see Errors). 0 blank rows skipped.", "to": "c-D3", "hl": "c-D3"}]},
+ {"step":"8. Check the result","beats":[
+  {"say": "Step eight. Open the Dashboard. Here, one hundred units were bought and thirty were sold.", "toast": null, "tab": "Dashboard", "grid": "dashResult", "to": "c-B5", "hl": "c-B5"},
+  {"say": "You see what the remaining seventy units cost, and the profit on the thirty you sold.", "to": "c-B12", "hl": "c-B12"},
+  {"say": "If anything looks wrong, the Errors tab tells you which row, and why. Correct that row, then choose Rebuild holdings.", "tab": "Errors", "grid": "errors", "to": "c-D2", "hl": "c-D2"}]},
+ {"step":"Stay safe","beats":[
+  {"say": "Three rules to finish. Never type a password, PIN, or full account number into the Sheet.", "view": "end", "n": 1},
+  {"say": "Never share your own copy.", "view": "end", "n": 2},
+  {"say": "And remember, this tracker only keeps records. It never places an order, and it is not investment advice.", "view": "end", "n": 3},
+  {"say": "The setup guide has every step in writing. Thank you for watching.", "view": "end", "n": 4}]}
+]

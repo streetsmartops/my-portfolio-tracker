@@ -17,7 +17,7 @@ function readTab(name) {
   if (gone.length) throw new Error('Tab "' + name + '" is missing columns: ' + gone.join(', '));
   return s.getRange(2, 1, last - 1, s.getLastColumn()).getValues().map(function (r, i) {
     var o = { _row: i + 2 };
-    cols.forEach(function (c, j) { var v = r[at[j]]; o[c] = v instanceof Date ? parseDate(v).iso : v; });
+    cols.forEach(function (c, j) { o[c] = isoCell(r[at[j]]); });
     return o;
   }).filter(function (o) { return cols.some(function (c) { return o[c] !== '' && o[c] !== false; }); });
 }
@@ -27,7 +27,7 @@ function toCells(name, rows) {
     var v = r[c]; if (v === null || v === undefined || v !== v) return '';
     // Text that starts like a formula is stored as text, so an imported CSV can never run one.
     if (typeof v === 'string' && /^[=+@]/.test(v)) return "'" + v;
-    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return dateCell(v);
     return v;
   }); });
 }
@@ -55,6 +55,19 @@ function setting(name) {
   var hit = readTab('Settings').filter(function (r) { return r.setting === name; })[0];
   return hit ? hit.value : '';
 }
-function nowText() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'); }
-function todayIso() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'); }
+/**
+ * Dates follow the Sheet's own time zone (File > Settings), not the script's, so a date never moves by a day in another country.
+ * Both directions remember earlier answers, because the same date repeats on many rows.
+ */
+var DATE_CACHE = { zone: null, iso: {}, cell: {} };
+function zone() { return DATE_CACHE.zone || (DATE_CACHE.zone = book().getSpreadsheetTimeZone()); }
+function isoCell(v) {
+  if (!(v instanceof Date)) return v;
+  var k = v.getTime(); return DATE_CACHE.iso[k] || (DATE_CACHE.iso[k] = Utilities.formatDate(v, zone(), 'yyyy-MM-dd'));
+}
+function dateCell(iso) { return DATE_CACHE.cell[iso] || (DATE_CACHE.cell[iso] = Utilities.parseDate(iso, zone(), 'yyyy-MM-dd')); }
+function nowText() { return Utilities.formatDate(new Date(), zone(), 'yyyy-MM-dd HH:mm'); }
+function todayIso() { return Utilities.formatDate(new Date(), zone(), 'yyyy-MM-dd'); }
+/** Portfolio names from Settings, in order. */
+function portfolioNames() { return String(setting('portfolios')).split(',').map(function (p) { return p.trim(); }).filter(String); }
 function logErrors(list) { appendTab('Errors', list.map(function (e) { e.logged_at = nowText(); e.decision = e.decision || ''; return e; })); }

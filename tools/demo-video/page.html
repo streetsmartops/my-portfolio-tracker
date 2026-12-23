@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;background:#eef1ec;font-family:Inter,sans-serif;color:#1d2a24;overflow:hidden;position:relative}
+#step{position:absolute;left:80px;top:36px;font-size:40px;font-weight:700;letter-spacing:-.01em}
+#dots{position:absolute;right:80px;top:54px;display:flex;gap:10px}#dots i{width:34px;height:8px;border-radius:4px;background:#cdd5cc}#dots i.on{background:#1f6b4a}
+#win{position:absolute;left:80px;top:112px;width:1760px;height:770px;background:#fff;border-radius:14px;border:1px solid #cbd4ca;overflow:hidden}
+#doc-title{position:absolute;left:28px;top:16px;font-size:28px;font-weight:600;padding:4px 10px;border-radius:6px}
+#menus{position:absolute;left:28px;top:66px;display:flex;gap:6px;font-size:24px}#menus span{padding:6px 14px;border-radius:6px}#menus span.open{background:#dcebe2}
+#grid{position:absolute;left:0;top:122px;width:1760px;border-top:1px solid #cbd4ca}
+.r{display:flex;height:42px}.r>div{border-right:1px solid #e0e5df;border-bottom:1px solid #e0e5df;padding:0 12px;font-size:22px;line-height:41px;white-space:nowrap;overflow:hidden;flex:none}
+.r .n{width:60px;background:#f5f7f4;color:#6d7a72;text-align:center;font-size:19px}.r.h>div{background:#f5f7f4;color:#6d7a72;text-align:center;font-size:19px}
+.b{font-weight:600;background:#fff6db}.num{text-align:right;font-variant-numeric:tabular-nums}.caret{display:inline-block;width:2px;height:26px;background:#1d2a24;vertical-align:-5px;margin-left:1px}
+#tabs{position:absolute;left:0;bottom:0;width:100%;height:54px;background:#f5f7f4;border-top:1px solid #cbd4ca;display:flex;gap:4px;padding:0 20px;align-items:center;font-size:21px;color:#54635a}#tabs span{padding:10px 16px;border-radius:6px}#tabs span.on{background:#dcebe2;color:#14502f;font-weight:600}
+.pop{position:absolute;z-index:5;background:#fff;border:1px solid #cbd4ca;border-radius:10px;box-shadow:0 10px 30px #1d2a2426;padding:10px 0;font-size:24px}.pop div{padding:9px 28px 9px 22px;white-space:nowrap}.pop div.pick{background:#dcebe2}
+#shade{position:absolute;inset:0;background:#1d2a2440}#dlg{position:absolute;left:480px;top:220px;width:800px;background:#fff;border-radius:14px;padding:36px 40px;font-size:25px}#dlg h2{font-size:32px;margin-bottom:22px}#dlg p{display:flex;padding:10px 0}#dlg p b{width:260px;font-weight:500;color:#54635a}#dlg-ok{display:inline-block;margin-top:22px;background:#1f6b4a;color:#fff;border-radius:8px;padding:12px 26px;font-weight:600}
+#toast{position:absolute;right:24px;bottom:76px;background:#1d2a24;color:#fff;border-radius:10px;padding:18px 24px;font-size:23px;max-width:820px;line-height:1.4}
+#cap{position:absolute;left:80px;right:80px;top:904px;height:140px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:35px;line-height:1.35;font-weight:500;text-wrap:balance}
+#hl{position:absolute;border:4px solid #d9791b;border-radius:8px;pointer-events:none}
+#cur{position:absolute;width:40px;height:40px;left:0;top:0}#rip{position:absolute;border:4px solid #d9791b;border-radius:50%}
+.card{position:absolute;left:80px;top:112px;width:1760px;height:770px;background:#1f4a37;color:#fff;border-radius:14px;padding:110px 120px}.card h1{font-size:96px;letter-spacing:-.03em;line-height:1.05;margin-bottom:40px}.card p{font-size:38px;line-height:1.7;opacity:.95}.card li{font-size:44px;line-height:1.35;margin:0 0 34px;list-style:none;display:flex;gap:28px}.card li b{color:#f3c667;width:44px}
+</style><div id="step"></div><div id="dots"></div><div id="stage"></div><div id="cap"></div><div id="over"></div>
+<script>
+const D=(names,cells)=>({w:[430,250,250,250,250,266],rows:[['Portfolio Tracker'],[],[],['Cost still held, in INR','Total',...names],...['Indian stocks','US stocks','RSUs','Mutual funds','Gold and SGB','Debt, liquid, arbitrage','Total cost held','Realised gain or loss (FIFO)'].map((l,i)=>[l,...(cells[i]||cells.z)])],bold:[4],b0:[1,11,12],num:[1,2,3]});
+const z=['0.00','0.00','0.00'];
+const G={
+dashDemo:D(['Demo A','Demo B'],[['95,000.00','95,000.00','0.00'],['3,20,250.00','2,93,250.00','27,000.00'],['1,27,400.00','1,27,400.00','0.00'],['23,400.00','23,400.00','0.00'],['74,000.00','0.00','74,000.00'],['20,000.00','0.00','20,000.00'],['6,60,050.00','5,39,050.00','1,21,000.00'],['21,580.00','21,580.00','0.00']]),
+dashDemoEmpty:D(['Demo A','Demo B'],{z}),dashMine:D(['Me','Partner'],{z}),
+dashResult:D(['Me','Partner'],{0:['35,000.00','35,000.00','0.00'],6:['35,000.00','35,000.00','0.00'],7:['1,800.00','1,800.00','0.00'],z}),
+tests:{w:[110,860,430,150],rows:[['test','what','expected','result'],['3','Buy 10 at 257.35, sell 3','7 units, cost 1801.45','PASS'],['4','Flexi-cap fund, FIFO','260 units, cost 24094.2','PASS'],['5','US gain split in INR','160482.36','PASS'],['P1-a','1:5 split, then 1:1 bonus keep the cost','100 units, cost 1000','PASS'],['P1-b','Selling more than the ledger holds is reported','5 units, 1 issue','PASS'],['P1-c','Import: commas, dates, blank and bad rows','2 loaded, 1 blank','PASS'],['P1-d','Import: a negative quantity is a sale','sell -7','PASS'],['10','Vest dated on a Saturday keeps its date','2025-01-04','PASS']],bold:[1]},
+settings:{w:[420,360,900],rows:[['setting','value','what it does'],['portfolios','Demo A, Demo B','Your portfolio names, separated by commas, up to 8'],['is_sample','FALSE','TRUE only in the fake-data copy'],['base_currency','INR','INR or USD'],['monthly_target_inr','','Set a target: monthly investment in rupees'],['idle_cash_limit_inr','','Set a limit: bank cash above this shows as idle'],['drift_band_points','5','Allowed drift from target allocation'],['limit_single_stock_pct','15','Warn when one stock passes this share'],['limit_employer_pct','10','Warn when employer stock passes this share'],['limit_theme_pct','35','Warn when one sector or theme passes this share']],bold:[1]},
+insEmpty:{w:[340,280,420,320,240],rows:[['instrument_id','symbol','name','asset_class','currency'],['','','','',''],['','','','',''],['','','','','']],bold:[1]},
+impEmpty:{w:[280,280,280,280,280],rows:[['Portfolio',''],['Market',''],['Broker',''],['Date order','AUTO'],['Paste the broker file at A6, header row first'],['','','','',''],['','','','',''],['','','','','']],b0:[1,2,3,4]},
+txn:{w:[240,260,220,200,200,220,200],rows:[['portfolio','trade_date','trade_type','quantity','price','symbol','status'],['Me','10 Jan 2025','buy','100','500.00','FAKEBANK','OK'],['Me','20 Aug 2025','sell','-30','560.00','FAKEBANK','OK']],bold:[1],num:[3,4]},
+errors:{w:[200,200,240,1040],rows:[['severity','portfolio','symbol','reason'],['REVIEW','Me','FAKETECH','sold 5 more than the ledger holds on 2025-09-10; an earlier buy is missing'],['','','',''],['','','','']],bold:[1]}};
+const copy=(g,f)=>{const c=structuredClone(G[g]);f(c.rows);return c};
+G.settingsDone=copy('settings',r=>{r[1][1]='Me, Partner'});
+G.insDone=copy('insEmpty',r=>{r[1]=['IN:FAKEBANK','FAKEBANK','Fake Bank Ltd','Indian stocks','INR']});
+G.impTop=copy('impEmpty',r=>{r[0][1]='Me';r[1][1]='INDIA';r[2][1]='Fake Broker'});
+G.impPasted=structuredClone(G.impTop);G.impPasted.rows.splice(5,3,['symbol','trade_date','trade_type','quantity','price'],['FAKEBANK','10-01-2025','buy','100','500'],['FAKEBANK','20-08-2025','sell','-30','560']);
+const MENU={File:['New','Open','Make a copy','Download','Settings','Print'],Tracker:['Import pasted trades','Rebuild holdings','Run tests','Repair tabs','Clear sample data']},TABS=['Dashboard','Instruments','Txn_India','Txn_US','Import_Staging','Holdings','Errors','Test_Results','Settings'];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let beats=[],steps=[];
+function init(script){let s={};script.forEach((c,i)=>{steps.push(c.step);c.beats.forEach(b=>{s={...s,cap:null,...b,si:i};if(!('type'in b)&&b.grid)s.type=null;beats.push({...s})})})}
+function html(b,typed){
+ if(b.view==='title')return`<div class="card"><h1>Your own<br>portfolio tracker</h1><p>India and US investments in one private Google Sheet<br>Setup takes about 10 minutes. No code needed.</p></div>`;
+ if(b.view==='end')return`<div class="card" style="padding-top:90px"><h1 style="font-size:72px">Three rules</h1><ul style="padding:0">${['Never type a password, PIN or full account number','Never share your own copy, only the fake-data Sheet','It only keeps records: no orders, no investment advice'].map((t,i)=>`<li style="opacity:${b.n>i?1:0}"><b>${i+1}</b>${t}</li>`).join('')}</ul><p style="opacity:${b.n>3?1:0}">Every step in writing: SETUP.md. Every option: SETTINGS.md.</p></div>`;
+ const g=G[b.grid],L='ABCDEFGHIJ';let h=`<div class="r h"><div class="n"></div>${g.w.map((w,i)=>`<div style="width:${w}px">${L[i]}</div>`).join('')}</div>`;
+ for(let r=0;r<13;r++){const row=g.rows[r]||[];h+=`<div class="r"><div class="n">${r+1}</div>${g.w.map((w,c)=>{let id=L[c]+(r+1),t=row[c]??'',cl='';if(b.type&&b.type[0]===id)t=typed;else t=esc(t);if((g.bold||[]).includes(r+1)&&t)cl='b';if(c===0&&(g.b0||[]).includes(r+1))cl='b';if((g.num||[]).includes(c)&&r>0&&!(g.bold||[]).includes(r+1))cl+=' num';const spill=row.length===1&&c===0;return`<div id="c-${id}" class="${cl}" style="width:${w}px${spill?';overflow:visible;background:none;position:relative;z-index:1':''}">${t}</div>`}).join('')}</div>`}
+ return`<div id="win"><div id="doc-title">${esc(b.title)}</div><div id="menus">${['File','Edit','View','Insert','Format','Data','Extensions','Help'].concat(b.si>2||(b.si===3)?['Tracker']:[]).map(m=>`<span id="m-${m}" class="${b.menu===m?'open':''}">${m}</span>`).join('')}</div><div id="grid">${h}</div><div id="tabs">${TABS.map(t=>`<span id="t-${t}" class="${b.tab===t?'on':''}">${t}</span>`).join('')}</div>${b.dialog?`<div id="shade"></div><div id="dlg"><h2>${b.dialog.h}</h2>${b.dialog.rows.map(r=>`<p><b>${r[0]}</b>${r[1]}</p>`).join('')}<span id="dlg-ok">${b.dialog.ok}</span></div>`:''}${b.toast?`<div id="toast">${esc(b.toast)}</div>`:''}</div>`}
+const at=id=>{const e=id&&$(id);if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+Math.min(r.width/2,170),cy:r.y+r.height-10}};
+let last='',pos={x:960,y:620},from=pos,cur=-1;
+// i = beat, t = seconds into the beat
+function frame(i,t){const b=beats[i];if(i!==cur){from=pos;cur=i}
+ let typed='';if(b.type){const n=Math.max(0,Math.floor((t-1.6)*9));typed=esc(b.type[1].slice(0,n))+'<span class="caret"></span>'}
+ const H=html(b,typed);if(H!==last){$('stage').innerHTML=H;last=H;if(b.menu){const m=at('m-'+b.menu);$('stage').insertAdjacentHTML('beforeend',`<div class="pop" style="left:${m.x}px;top:${m.y+m.h+4}px">${MENU[b.menu].map(x=>`<div id="mi-${x}" class="${x===b.pick?'pick':''}">${x}</div>`).join('')}</div>`)}
+  $('step').textContent=steps[b.si];$('dots').innerHTML=steps.map((_,k)=>`<i class="${k<=b.si?'on':''}"></i>`).join('');}
+ $('cap').textContent=b.cap||b.say;let o='';
+ if(b.view==='sheet'){const k=at(b.to);if(k){const p=Math.min(1,Math.max(0,(t-.15)/.8)),e=p<.5?4*p**3:1-(-2*p+2)**3/2;pos={x:from.x+(k.cx-from.x)*e,y:from.y+(k.cy-from.y)*e}}
+  const hl=at(b.hl);if(hl&&t>.9){o+=`<div id="hl" style="left:${hl.x-3}px;top:${hl.y-3}px;width:${hl.w+6}px;height:${hl.h+6}px"></div>`}
+  const c=t-1;if(k&&c>0&&c<.4)o+=`<div id="rip" style="left:${pos.x-60*c-8}px;top:${pos.y-60*c-8}px;width:${120*c+16}px;height:${120*c+16}px;opacity:${1-c/.4}"></div>`;
+  o+=`<svg id="cur" style="transform:translate(${pos.x}px,${pos.y}px)" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-8 8-2.6z" fill="#1d2a24" stroke="#fff" stroke-width="1.6"/></svg>`}
+ $('over').innerHTML=o}
+</script>
