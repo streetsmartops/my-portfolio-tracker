@@ -8,10 +8,11 @@ import json, re, sys
 from datetime import datetime
 from openpyxl import Workbook
 from openpyxl.chart import PieChart, Reference
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Font as RawFont, PatternFill
 from openpyxl.utils import get_column_letter as L
 from openpyxl.worksheet.datavalidation import DataValidation
 
+Font = lambda **k: RawFont(name='Calibri', **{'size': 11, **k})
 schema, rows, out = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3]
 TABS, sample = schema['TABS'], rows.get('_sample', False)
 FILL = {'input': 'DCE9F9', 'script': 'E7E7E7', 'view': 'FFF2CC'}
@@ -64,7 +65,7 @@ s.column_dimensions['A'].width = 16; s.column_dimensions['B'].width = 16
 
 d = wb['Dashboard']; d.column_dimensions['A'].width = 30
 d['A1'] = 'Portfolio Tracker' + (' (FAKE SAMPLE DATA)' if sample else ''); d['A1'].font = Font(bold=True, size=16)
-d['A2'] = 'Phase 1 view: cost only. Prices, gains, XIRR and the full dashboard come in phases 2 to 4.'
+d['A2'] = rows['_note']
 MAX = 8  # portfolio columns, C to J; names come from the Settings cell, so changing it changes the Dashboard and the dropdowns
 name_cell = lambda n: f'=TRIM(MID(SUBSTITUTE(VLOOKUP("portfolios",Settings!$A:$B,2,FALSE),",",REPT(" ",200)),{n * 200 + 1},200))'
 for i, h in enumerate(['Cost still held, in INR', 'Total'] + [name_cell(n) for n in range(MAX)], 1):
@@ -83,7 +84,18 @@ for label, f in (('Rows to review', f'=COUNTIF({sev},"REVIEW")'), ('Rows rejecte
     r += 1; d.cell(r, 1, label); x = d.cell(r, 2, f); x.alignment = Alignment(horizontal='right')
 pie = PieChart(); pie.title = 'Cost by asset class (INR)'; tc = 2
 pie.add_data(Reference(d, min_col=tc, min_row=4, max_row=10), titles_from_data=True); pie.set_categories(Reference(d, min_col=1, min_row=5, max_row=10)); pie.height, pie.width = 9, 15
-d.add_chart(pie, 'A20')
+d.add_chart(pie, 'F14')
+d['A19'] = 'How to add your data and trades'; d['A19'].font = Font(bold=True, size=14)
+for r, step in enumerate(rows['_steps'], 20):
+    a = d.cell(r, 1, step[0]); a.alignment = Alignment(vertical='top')
+    if len(step) == 1:
+        a.font = bold
+        for c in range(1, 6): d.cell(r, c).fill = PatternFill('solid', fgColor=FILL['input'])
+        d.merge_cells(start_row=r, start_column=1, end_row=r, end_column=5)
+        continue
+    d.merge_cells(start_row=r, start_column=2, end_row=r, end_column=5)
+    d.cell(r, 2, step[1]).alignment = Alignment(wrap_text=True, vertical='top'); d.row_dimensions[r].height = 16 * (-(-len(step[1]) // 80)) + 4
+    if len(step) > 2: a.hyperlink = f"#'{step[2]}'!A1"; a.font = Font(color='1155CC', underline='single')
 
 wb['Monthly_Tracker']['A1'] = 'The month by asset class grid comes in phase 4.'
 guide = wb['README']; guide.column_dimensions['A'].width = 120

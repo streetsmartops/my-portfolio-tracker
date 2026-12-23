@@ -35,3 +35,28 @@ export const readme = extra => [
   'NEVER STORE', 'Passwords, PINs, OTPs, PAN, Aadhaar or full account numbers. Bank_Accounts takes the last 4 digits only.', '',
   'This is for record-keeping and analysis. It is not investment or tax advice.'
 ];
+
+/** The how-to steps on the Dashboard, from row 19 down. [text] is a section heading; [label, text, tab] is a step, and tab is where its label links to. */
+export const steps = [
+  ['Before you start (once)'],
+  ['Portfolio names', 'In Settings, cell B2, type your portfolio names with commas between them.', 'Settings'],
+  ['Stocks and funds', 'In Instruments, add one row for each stock or fund before you add its trades. Fill in instrument_id (such as IN:TCS or US:NVDA), symbol, name, asset_class and currency.', 'Instruments'],
+  ['Way 1: import a broker file (best for many trades)'],
+  ['1. Choose', 'Open Import_Staging. Pick the portfolio in B1 and INDIA or US in B2, then type the broker in B3. Leave B4 as AUTO.', 'Import_Staging'],
+  ['2. Paste', 'Copy the whole broker file, with its heading row, and paste it at cell A6.', 'Import_Staging'],
+  ['3. Import', 'Choose Tracker > Import pasted trades. The Dashboard updates by itself.'],
+  ['Way 2: type a trade yourself'],
+  ['1. Indian trade', 'In Txn_India, go to the first empty row. Fill in id (the next number), portfolio, trade_date, symbol, instrument_id, trade_type, quantity, price, currency (INR) and fx_on_date (1).', 'Txn_India'],
+  ['    or US trade', 'Do the same in Txn_US. Use USD as the currency, and the USD/INR rate on that day as fx_on_date.', 'Txn_US'],
+  ['2. Sale or dividend', 'For a sale, put a minus sign in quantity, such as -30. For a dividend, use quantity 1 and put the cash amount in price.'],
+  ['3. Update', 'Choose Tracker > Rebuild holdings.'],
+  ['Other things you can add'],
+  ['RSUs', 'Add the employer to Instruments and each vest to RSU_Vests, then choose Tracker > Rebuild holdings.', 'RSU_Vests'],
+  ['Gold bonds (SGB)', 'Add each purchase to Gold_SGB, then choose Tracker > Rebuild holdings.', 'Gold_SGB'],
+  ['PF and FDs', 'Add them to PF_Debt_FD. They are saved now and will show on the Dashboard in a later version.', 'PF_Debt_FD'],
+  ['Bank accounts', 'Add them to Bank_Accounts, using the last 4 digits only. They will show here in a later version.', 'Bank_Accounts'],
+  ['After every change'],
+  ['Check for problems', 'Look at "Rows to review" and "Rows rejected" above. Errors gives the reason for each. Correct the row in its ledger, then choose Tracker > Rebuild holdings.', 'Errors'],
+  ['No Tracker menu?', 'Reload the page and wait 10 seconds. If it is still missing, the scripts are not in this Sheet yet: follow Part B of the setup guide.']
+];
+export const dashboardNote = 'Cost only for now. Prices, gains, XIRR and charts come in later versions. To add data or trades, follow the steps from row 19.';

@@ -16,9 +16,13 @@ You need a Google account and a computer. Allow about 10 minutes.
 4. **Look around, then clear the fake data.** Choose **Tracker > Clear sample data**.
 5. **Type your portfolio names.** Open the `Settings` tab. In cell **B2**, type your names with commas between them, such as `Me, Partner`.
 6. **List what you own.** In the `Instruments` tab, add one row for each stock or fund. [How to fill it in](#filling-in-instruments).
-7. **Bring in your trades.** Use the steps below.
+7. **Bring in your trades.** Follow [Add your data and trades](#add-your-data-and-trades). The same steps are on the `Dashboard`.
 
-## Import a broker file
+## Add your data and trades
+
+These steps are also on the `Dashboard` tab, from row 19. Click a blue label there to jump to the right tab.
+
+### Way 1: import a broker file
 
 1. Download your trade history from your broker as a CSV and open it in a spreadsheet.
 2. Open the `Import_Staging` tab. Choose the portfolio in **B1** and the market in **B2**. Type the broker's name in **B3**. Leave **B4** as `AUTO`.
@@ -28,12 +32,39 @@ You need a Google account and a computer. Allow about 10 minutes.
 
 The file needs a date, symbol, quantity and price column. Extra columns are fine.
 
-## Type a trade by hand
+### Way 2: type a trade yourself
 
-Fill in one row of `Txn_India` or `Txn_US`, then choose **Tracker > Rebuild holdings**. Fill in these columns: `id`, `portfolio`, `trade_date`, `symbol`, `instrument_id`, `trade_type`, `quantity`, `price`, `currency`, `fx_on_date`.
+1. Go to the first empty row in `Txn_India` or `Txn_US`.
+2. Fill in these columns:
 
-- For a sale, use a minus sign in `quantity`.
-- For rupee trades, `fx_on_date` is 1. For US trades, it is the USD/INR rate that day.
+| Column | What to type | Example |
+|---|---|---|
+| `id` | The next number. Never leave it empty, or a later import could overwrite the row | `I00012` |
+| `portfolio` | Pick from the dropdown | `Me` |
+| `trade_date` | The day you traded | `10 Jan 2025` |
+| `symbol`, `instrument_id` | The same as in `Instruments` | `TCS`, `IN:TCS` |
+| `trade_type` | Pick from the dropdown | `buy` |
+| `quantity` | Units. Use a minus sign for a sale | `100` or `-30` |
+| `price` | Price for one unit | `500` |
+| `currency` | `INR` or `USD` | `INR` |
+| `fx_on_date` | 1 for rupees. For US trades, the USD/INR rate that day | `1` |
+
+3. Choose **Tracker > Rebuild holdings**.
+
+For a dividend, choose `dividend`, type 1 in `quantity` and the cash amount in `price`.
+
+### Other things you can add
+
+| What | Tab | Shows on the Dashboard |
+|---|---|---|
+| RSUs | Add the employer to `Instruments`, and each vest to `RSU_Vests` | After **Tracker > Rebuild holdings** |
+| Gold bonds (SGB) | `Gold_SGB` | After **Tracker > Rebuild holdings** |
+| PF and fixed deposits | `PF_Debt_FD` | In a later version |
+| Bank accounts, last 4 digits only | `Bank_Accounts` | In a later version |
+
+### After every change
+
+Look at **Rows to review** and **Rows rejected** on the `Dashboard`. The `Errors` tab gives the reason for each. Correct the row in its ledger, then choose **Tracker > Rebuild holdings**.
 
 ## Filling in Instruments
 

@@ -18,6 +18,7 @@ A private Google Sheet that keeps your India and US investments in one place. Yo
 |---|---|
 | [Demo video](demo-video.mp4?raw=true) (downloads) | You want to see the steps first |
 | [SETUP.md](SETUP.md) | You are setting up your own copy |
+| [Add your data and trades](SETUP.md#add-your-data-and-trades) | You want to add trades, RSUs, gold bonds or deposits. The steps are also on the `Dashboard` tab |
 | [SETTINGS.md](SETTINGS.md) | You want to change names, limits or targets |
 | [UNVERIFIED.md](UNVERIFIED.md) | You want to know what has not been checked yet |
 
